@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>TR_Q10_CARGA_FT_PONTO_EXTRA</name>
+    <description>Carga das Fatos de Ponto Extra (granular e agregada)</description>
+    <version/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+    </parameters>
+    <log>
+      <trans-log-table>
+        <connection/>
+        <schema/>
+        <table/>
+        <size_limit_lines/>
+        <interval/>
+        <timeout_days/>
+        <field>
+          <id>ID_BATCH</id>
+          <enabled>Y</enabled>
+          <name>ID_BATCH</name>
+        </field>
+        </trans-log-table>
+    </log>
+    <maxdate>
+      <connection/>
+      <table/>
+      <field/>
+      <offset>0.0</offset>
+      <maxdiff>0.0</maxdiff>
+    </maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <dependencies>
+    </dependencies>
+    <partitionschemas>
+    </partitionschemas>
+    <slaveservers>
+    </slaveservers>
+    <clusterschemas>
+    </clusterschemas>
+    <created_user>-</created_user>
+    <created_date>2025/10/30 09:40:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2025/10/30 09:40:00.000</modified_date>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+
+  <connection>
+    <name>DW_DESTINO</name>
+    <server>localhost</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>seu_database</database>
+    <port>3306</port>
+    <username>seu_usuario</username>
+    <password>sua_senha</password>
+  </connection>
+  
+  <order>
+    <hop>
+      <from>1. Ler DATASET_TESTE_DE.csv</from>
+      <to>2. Filtrar TIPO_COLETA = 'PONTO EXTRA'</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>2. Filtrar TIPO_COLETA = 'PONTO EXTRA'</from>
+      <to>3. Calcular Mes/Ano</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>3. Calcular Mes/Ano</from>
+      <to>4. Filtrar Mes/Ano = Setembro/2020</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>4. Filtrar Mes/Ano = Setembro/2020</from>
+      <to>5. Converter VALOR para Numero</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>5. Converter VALOR para Numero</from>
+      <to>6a. Agrupar para FT_PONTO_EXTRA (granular)</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>5. Converter VALOR para Numero</from>
+      <to>6b. Agrupar para FT_PONTO_EXTRA_AGREGADA</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>6a. Agrupar para FT_PONTO_EXTRA (granular)</from>
+      <to>Output: FT_PONTO_EXTRA</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>6b. Agrupar para FT_PONTO_EXTRA_AGREGADA</from>
+      <to>Output: FT_PONTO_EXTRA_AGREGADA</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  
+  <step>
+    <name>1. Ler DATASET_TESTE_DE.csv</name>
+    <type>CsvInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <filename>${Internal.Transformation.Filename.Directory}/DATASET_TESTE_DE.csv</filename>
+    <lazy_conversion>Y</lazy_conversion>
+    <header>Y</header>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field>
+        <name>DATA</name>
+        <type>Date</type>
+        <format>dd/MM/yyyy</format>
+      </field>
+      <field>
+        <name>ID_PONTO_VENDA</name>
+        <type>Integer</type>
+      </field>
+      <field>
+        <name>ID_LINHA_PRODUTO</name>
+        <type>Integer</type>
+      </field>
+      <field>
+        <name>TIPO_COLETA</name>
+        <type>String</type>
+      </field>
+      <field>
+        <name>VALOR</name>
+        <type>String</type>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>144</xloc>
+      <yloc>144</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+
+  <step>
+    <name>2. Filtrar TIPO_COLETA = 'PONTO EXTRA'</name>
+    <type>FilterRows</type>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <send_true_to>3. Calcular Mes/Ano</send_true_to>
+    <send_false_to/>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <leftvalue>TIPO_COLETA</leftvalue>
+        <function>=</function>
+        <rightvalue/>
+        <value>
+          <name>constant</name>
+          <type>String</type>
+          <text>PONTO EXTRA</text>
+        </value>
+      </condition>
+    </compare>
+    <GUI>
+      <xloc>384</xloc>
+      <yloc>144</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+
+  <step>
+    <name>3. Calcular Mes/Ano</name>
+    <type>Calculator</type>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <calculation>
+      <field_name>MES</field_name>
+      <calc_type>MONTH_OF_DATE</calc_type>
+      <field_a>DATA</field_a>
+      <value_type>Integer</value_type>
+    </calculation>
+    <calculation>
+      <field_name>ANO</field_name>
+      <calc_type>YEAR_OF_DATE</calc_type>
+      <field_a>DATA</field_a>
+      <value_type>Integer</value_type>
+    </calculation>
+    <GUI>
+      <xloc>592</xloc>
+      <yloc>144</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+
+  <step>
+    <name>4. Filtrar Mes/Ano = Setembro/2020</name>
+    <type>FilterRows</type>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <send_true_to>5. Converter VALOR para Numero</send_true_to>
+    <send_false_to/>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <leftvalue>MES</leftvalue>
+        <function>=</function>
+        <rightvalue/>
+        <value>
+          <name>constant</name>
+          <type>Integer</type>
+          <text>9</text>
+        </value>
+      </condition>
+      <condition>
+        <negated>N</negated>
+        <operator>AND</operator>
+        <leftvalue>ANO</leftvalue>
+        <function>=</function>
+        <rightvalue/>
+        <value>
+          <name>constant</name>
+          <type>Integer</type>
+          <text>2020</text>
+        </value>
+      </condition>
+    </compare>
+    <GUI>
+      <xloc>816</xloc>
+      <yloc>144</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  
+  <step>
+    <name>5. Converter VALOR para Numero</name>
+    <type>SelectValues</type>
+    <description>Converte o campo VALOR (String) para VALOR_NUM (Integer)</description>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <fields>
+        <field>
+          <name>DATA</name>
+        </field>
+        <field>
+          <name>ID_PONTO_VENDA</name>
+        </field>
+        <field>
+          <name>ID_LINHA_PRODUTO</name>
+        </field>
+        <select_unspecified>N</select_unspecified>
+        <meta>
+          <name>VALOR</name>
+          <rename>VALOR_NUM</rename>
+          <type>Integer</type>
+          <length>-1</length>
+          <precision>-1</precision>
+          <conversion_mask/>
+          <decimal_symbol>,</decimal_symbol>
+          <grouping_symbol>.</grouping_symbol>
+          <currency_symbol/>
+        </meta>
+    </fields>
+    <GUI>
+      <xloc>1040</xloc>
+      <yloc>144</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  
+  <step>
+    <name>6a. Agrupar para FT_PONTO_EXTRA (granular)</name>
+    <type>MemoryGroupBy</type>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <group>
+      <field>
+        <name>DATA</name>
+      </field>
+      <field>
+        <name>ID_PONTO_VENDA</name>
+      </field>
+      <field>
+        <name>ID_LINHA_PRODUTO</name>
+      </field>
+    </group>
+    <aggregate>
+      <field>
+        <name>SOMA_PONTO_EXTRA</name>
+        <subject>VALOR_NUM</subject>
+        <type>SUM</type>
+      </field>
+    </aggregate>
+    <GUI>
+      <xloc>1040</xloc>
+      <yloc>288</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  
+  <step>
+    <name>Output: FT_PONTO_EXTRA</name>
+    <type>TableOutput</type>
+    <connection>DW_DESTINO</connection>
+    <table>FT_PONTO_EXTRA</table>
+    <commit>1000</commit>
+    <truncate>Y</truncate>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <fields>
+      <field>
+        <column_name>FK_CALENDARIO_DATA</column_name>
+        <stream_name>DATA</stream_name>
+      </field>
+      <field>
+        <column_name>FK_PDV</column_name>
+        <stream_name>ID_PONTO_VENDA</stream_name>
+      </field>
+      <field>
+        <column_name>FK_LINHA_PRODUTO</column_name>
+        <stream_name>ID_LINHA_PRODUTO</stream_name>
+      </field>
+      <field>
+        <column_name>SOMA_PONTO_EXTRA</column_name>
+        <stream_name>SOMA_PONTO_EXTRA</stream_name>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>1264</xloc>
+      <yloc>288</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+
+  <step>
+    <name>6b. Agrupar para FT_PONTO_EXTRA_AGREGADA</name>
+    <type>MemoryGroupBy</type>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <group>
+      <field>
+        <name>DATA</name>
+      </field>
+      <field>
+        <name>ID_PONTO_VENDA</name>
+      </field>
+    </group>
+    <aggregate>
+      <field>
+        <name>SOMA_PONTO_EXTRA_AGREGADA</name>
+        <subject>VALOR_NUM</subject>
+        <type>SUM</type>
+      </field>
+    </aggregate>
+    <GUI>
+      <xloc>1040</xloc>
+      <yloc>432</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  
+  <step>
+    <name>Output: FT_PONTO_EXTRA_AGREGADA</name>
+    <type>TableOutput</type>
+    <connection>DW_DESTINO</connection>
+    <table>FT_PONTO_EXTRA_AGREGADA</table>
+    <commit>1000</commit>
+    <truncate>Y</truncate>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <fields>
+      <field>
+        <column_name>FK_CALENDARIO_DATA</column_name>
+        <stream_name>DATA</stream_name>
+      </field>
+      <field>
+        <column_name>FK_PDV</column_name>
+        <stream_name>ID_PONTO_VENDA</stream_name>
+      </field>
+      <field>
+        <column_name>SOMA_PONTO_EXTRA_AGREGADA</column_name>
+        <stream_name>SOMA_PONTO_EXTRA_AGREGADA</stream_name>
+      </field>
+    </fields>
+    <GUI>
+      <xloc>1264</xloc>
+      <yloc>432</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  
+</transformation>
